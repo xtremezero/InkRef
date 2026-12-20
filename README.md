@@ -3,6 +3,15 @@
 ## InkRef
 Inspired by tools like pureref , graphite , blender and obsidian. InkRef is a Visual Reference Board to help Artists and Game Designers plan their projects from anywhere.
 
+## Features
+- Infinite canvas: Expandable workspace with no layout boundaries.
+- Clipboard import: Paste assets directly into the board.
+- Stylus support: Stylus pen drawing and annotation.
+- Keyboard shortcuts: For faster navigation and tool switching.
+- Image editing & filters: In-canvas adjustments and effects.
+- Embedded video: Playable media directly inside the workspace.
+- Various export formats: Save as PNG, JPG, WebP, or PDF.
+
 ### Usage : 
 You only need to run a web-server in the root folder of this repo and you will get going.
 
