@@ -1,0 +1,28 @@
+{
+    "name": "RefInk — Visual Reference & Ink Workspace",
+    "short_name": "RefInk",
+    "description": "Offline-first floating reference board, stylus ink, PDF, and video workspace.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#111318",
+    "theme_color": "#111318",
+    "icons": [
+        {
+            "src": "./icons/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ],
+    "file_handlers": [
+        {
+            "action": "./index.html",
+            "accept": {
+                "application/vnd.refink.bundle+zip": [
+                    ".refink"
+                ]
+            }
+        }
+    ]
+}

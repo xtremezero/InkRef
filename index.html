@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#141414" />
+    <title>InkRef Studio</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+    <!-- 1. Top Studio Menu Bar -->
+    <header class="menubar">
+        <div class="menubar-left">
+            <img src="./icons/icon.svg" class="app-logo" alt="RefInk" />
+            <nav id="menuBarNav" class="menu-nav" aria-label="Application Menu"></nav>
+        </div>
+        <div class="menubar-right">
+            <input id="projectNameInput" class="project-name" value="Untitled RefInk Workspace"
+                aria-label="Project Name" />
+            <span id="offlineBadge" class="badge">Checking SW...</span>
+            <button id="installBtn" class="icon-btn hidden" data-icon="embed"
+                title="Install PWA (Alt+Shift+I)"></button>
+            <button id="fullscreenBtn" class="icon-btn" data-icon="fullscreen" title="Toggle Fullscreen"></button>
+        </div>
+    </header>
+
+    <!-- 2. Document / Board Tabs Strip -->
+    <div class="tabbar">
+        <button class="studio-btn" id="boardsBtn">Boards ▾</button>
+        <div id="boardTabs" class="tabs-list"></div>
+        <button id="addBoardBtn" class="tab-add" title="New Board (Alt+N)">+</button>
+        <div class="tabbar-spacer"></div>
+        <span id="saveState">Saved locally</span>
+        <button class="studio-btn" id="commandsBtn">Commands　F3</button>
+        <div id="storageStats" class="tabbar-stats"></div>
+    </div>
+
+    <!-- 3. Single Context Control Strip (Icon-Only + Tooltips) -->
+    <div class="contextbar">
+        <div class="ctx-group">
+            <button id="undoBtn" class="icon-btn" data-icon="undo" title="Undo (Ctrl+Z)"></button>
+            <button id="redoBtn" class="icon-btn" data-icon="redo" title="Redo (Ctrl+Shift+Z)"></button>
+        </div>
+
+        <div class="ctx-group">
+            <label class="icon-btn-wrap" title="Embed Image / PDF / Video (Alt+E)">
+                <span class="icon-btn" data-icon="embed"></span>
+                <input id="embedInput" type="file" multiple accept="image/*,application/pdf,video/*,.md,.txt" hidden />
+            </label>
+            <button id="saveRefinkBtn" class="icon-btn" data-icon="save" title="Save .refink Bundle (Ctrl+S)"></button>
+            <label class="icon-btn-wrap" title="Load .refink Bundle (Ctrl+O)">
+                <span class="icon-btn" data-icon="open"></span>
+                <input id="loadRefinkInput" type="file" accept=".refink,application/zip" hidden />
+            </label>
+        </div>
+
+        <div class="ctx-group">
+            <button id="snapBtn" class="icon-btn active" data-icon="snap" title="Toggle Snap (Shift+G)"></button>
+            <select id="gridSelect" class="ctx-select" title="Cycle Grid (G)">
+                <option value="dotted">Dot Grid</option>
+                <option value="line">Line Grid</option>
+                <option value="isometric">Iso Grid</option>
+                <option value="none">No Grid</option>
+            </select>
+            <button id="autoArrangeBtn" class="icon-btn" data-icon="autopack" title="Auto-Pack Items (Alt+A)"></button>
+        </div>
+
+        <div class="ctx-group">
+            <button id="lockWindowBtn" class="icon-btn" data-icon="lock" title="Lock Board (F)"></button>
+            <button id="clickThroughBtn" class="icon-btn" data-icon="clickThrough"
+                title="Click-Through References (T)"></button>
+            <input id="opacitySlider" class="ctx-slider" type="range" min="0.15" max="1" step="0.05" value="1"
+                title="Reference Opacity (Alt+Up/Down)" />
+            <button id="globalGrayBtn" class="icon-btn" data-icon="grayscale"
+                title="Global Grayscale (Shift+M)"></button>
+            <button id="globalInvertBtn" class="icon-btn" data-icon="invert"
+                title="Global Dark Invert (Shift+I)"></button>
+        </div>
+
+        <div class="ctx-group">
+            <button id="stylusOnlyBtn" class="icon-btn" data-icon="stylusOnly"
+                title="Stylus-Only Palm Rejection (Y)"></button>
+            <button id="invertInkBtn" class="icon-btn" data-icon="invertInk" title="Invert Ink (K)"></button>
+            <button id="anchorVideoBtn" class="icon-btn" data-icon="anchorVideo"
+                title="Anchor Ink to Video Timecode (U)"></button>
+            <select id="anchorDurSelect" class="ctx-select" title="Timecode Anchor Duration">
+                <option value="0.2">0.2s</option>
+                <option value="1.5" selected>1.5s</option>
+                <option value="4">4.0s</option>
+            </select>
+        </div>
+
+        <!-- Contextual Selection Actions -->
+        <div id="selectionBar" class="ctx-group hidden">
+            <span id="selCountLabel" class="ctx-badge">1 sel</span>
+            <button id="groupBtn" class="icon-btn" data-icon="group" title="Group Selected (Ctrl+G)"></button>
+            <button id="ungroupBtn" class="icon-btn" data-icon="ungroup"
+                title="Ungroup Selected (Ctrl+Shift+G)"></button>
+            <button id="itemLockBtn" class="icon-btn" data-icon="lock" title="Lock/Unlock Item (Ctrl+L)"></button>
+            <button id="itemGrayBtn" class="icon-btn" data-icon="grayscale" title="Item Grayscale (Alt+G)"></button>
+            <button id="itemInvertBtn" class="icon-btn" data-icon="invert" title="Item Invert (Alt+D)"></button>
+            <button id="crop15Btn" class="icon-btn" data-icon="crop" title="Non-destructive Crop… (Alt+C)"></button>
+            <button id="cropResetBtn" class="btn-mini" title="Reset Crop (Alt+Shift+C)">1:1</button>
+            <button id="forwardBtn" class="icon-btn" data-icon="forward" title="Bring Forward (Alt+])"></button>
+            <button id="deleteBtn" class="icon-btn danger" data-icon="trash" title="Delete Selected (Del)"></button>
+        </div>
+
+        <div class="ctx-spacer"></div>
+
+        <div class="ctx-group">
+            <button id="pasteBtn" class="icon-btn" data-icon="paste" title="Paste from Clipboard (Ctrl+V)"></button>
+            <button id="copyBtn" class="icon-btn" data-icon="copy" title="Copy Selection (Ctrl+C)"></button>
+            <button id="exportPngBtn" class="icon-btn" data-icon="exportPng" title="Export PNG (Ctrl+E)"></button>
+            <button id="exportPdfBtn" class="icon-btn" data-icon="exportPdf" title="Export PDF (Ctrl+Shift+E)"></button>
+        </div>
+
+        <div class="ctx-group">
+            <button id="zoomOutBtn" class="icon-btn" data-icon="zoomOut" title="Zoom Out"></button>
+            <button id="zoomReadout" class="zoom-pill" title="Reset Zoom to 100%">100%</button>
+            <button id="zoomInBtn" class="icon-btn" data-icon="zoomIn" title="Zoom In"></button>
+            <button id="slideshowBtn" class="icon-btn" data-icon="slideshow" title="Slideshow Mode (Alt+P)"></button>
+            <button id="pipBtn" class="icon-btn" data-icon="pip" title="Float Always-on-Top PiP (Alt+W)"></button>
+            <button id="storageModalBtn" class="icon-btn" data-icon="storage"
+                title="Storage / Orphan GC (Alt+B)"></button>
+            <button id="syncModalBtn" class="icon-btn" data-icon="sync" title="E2EE WebDAV Sync (Alt+Y)"></button>
+            <button id="shortcutsBtn" class="icon-btn" data-icon="help" title="Keyboard Shortcuts (?)"></button>
+            <button id="toggleRulersBtn" class="icon-btn active" data-icon="ruler"
+                title="Toggle Rulers (Alt+R)"></button>
+            <button id="toggleDockBtn" class="icon-btn active" data-icon="panelRight"
+                title="Toggle Properties &amp; Elements Dock"></button>
+            <button id="newProjectBtn" class="icon-btn danger" data-icon="trash"
+                title="Reset Workspace (Alt+Shift+R)"></button>
+        </div>
+    </div>
+
+    <!-- 4. Studio Main Area (Left Icon Rail + Stage + Right Properties/Elements Dock) -->
+    <main id="dropZone" class="studio-shell">
+        <aside class="tool-rail" aria-label="Tools">
+            <button class="rail-btn tool-btn active" data-tool="select" data-icon="select"
+                title="Select / Pan (V or 1)"></button>
+            <button class="rail-btn tool-btn" data-tool="boxSelect" data-icon="boxSelect"
+                title="Box Area Select (M or 2)"></button>
+            <button class="rail-btn tool-btn" data-tool="lasso" data-icon="lasso"
+                title="Lasso Select (L or 7)"></button>
+            <div class="rail-sep"></div>
+            <button class="rail-btn tool-btn" data-tool="pen" data-icon="pen" title="Pen (P or 3)"></button>
+            <button class="rail-btn tool-btn" data-tool="tiltPen" data-icon="tiltPen"
+                title="Tilt Pen (B or 4)"></button>
+            <button class="rail-btn tool-btn" data-tool="highlighter" data-icon="highlighter"
+                title="Non-Overlapping Highlighter (H or 5)"></button>
+            <button class="rail-btn tool-btn" data-tool="eraser" data-icon="eraser"
+                title="Stroke Eraser (E or 6)"></button>
+            <div class="rail-sep"></div>
+            <button class="rail-btn tool-btn" data-tool="shape" data-shape="rect" data-icon="rect"
+                title="Rectangle (R or 8)"></button>
+            <button class="rail-btn tool-btn" data-tool="shape" data-shape="ellipse" data-icon="ellipse"
+                title="Ellipse (O or 9)"></button>
+            <button class="rail-btn tool-btn" data-tool="shape" data-shape="arrow" data-icon="arrow"
+                title="Arrow (A or 0)"></button>
+            <button id="addTextBtn" class="rail-btn" data-icon="text" title="Add Text / Label (N)"></button>
+            <button id="addGroupBtn" class="rail-btn" data-icon="group" title="Add Group (Shift+S)"></button>
+            <button id="eyedropperBtn" class="rail-btn" data-icon="eyedropper"
+                title="Eyedropper HEX/RGB/HSV (I)"></button>
+
+            <div class="rail-bottom">
+                <div class="rail-swatch-stack" title="Active Ink &amp; Highlighter Colors">
+                    <input id="hlColorInput" class="swatch-back" type="color" value="#fde047"
+                        title="Highlighter Color" />
+                    <input id="inkColorInput" class="swatch-front" type="color" value="#ffd166" title="Ink Color" />
+                </div>
+                <button id="inkPopoverBtn" class="rail-size-pill"
+                    title="Ink Size &amp; Color Presets ([ / ])">4px</button>
+            </div>
+        </aside>
+
+        <section id="stage" class="stage"></section>
+
+        <aside class="right-dock" aria-label="Inspector">
+            <div class="dock-panel">
+                <div class="dock-header"><span>Properties</span></div>
+                <div id="propItemBar" class="dock-subheader"></div>
+                <div id="propertiesBody" class="dock-body"></div>
+            </div>
+
+            <div class="dock-panel">
+                <div class="dock-header">
+                    <span>Elements</span><input type="search" id="findElement" placeholder="Filter elements" aria-label="Filter elements">
+                    <div id="boardList" class="hidden"></div>
+                </div>
+                <div id="elementsBody" class="dock-body elements-list"></div>
+                <div class="elements-footer">
+                    <button id="elementAddGroupBtn" class="icon-btn" data-icon="group"
+                        title="Add Group (Shift+S)"></button>
+                    <button id="elementAddTextBtn" class="icon-btn" data-icon="text" title="Add Text / Label (N)"></button>
+                    <button id="elementGroupBtn" class="icon-btn" data-icon="group"
+                        title="Group Selected (Ctrl+G)"></button>
+                    <button id="elementFwdBtn" class="icon-btn" data-icon="forward" title="Bring Forward"></button>
+                    <button id="elementBackBtn" class="icon-btn" data-icon="backward" title="Send Backward"></button>
+                    <button id="elementDelBtn" class="icon-btn danger" data-icon="trash"
+                        title="Delete Selected (Del)"></button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <dialog id="groupDeleteDialog" class="group-delete-dialog" aria-labelledby="groupDeleteTitle">
+        <form method="dialog" class="modal-card">
+            <h3 id="groupDeleteTitle">Delete group?</h3>
+            <p id="groupDeleteMessage"></p>
+            <div class="modal-actions">
+                <button class="btn" value="cancel" autofocus>Cancel</button>
+                <button class="btn" value="group">Delete group only</button>
+                <button class="btn danger" value="all">Delete group &amp; children</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Floating Ink Swatch & Size Popover -->
+    <div id="inkPopover" class="ink-popover hidden">
+        <div class="popover-row">
+            <span>Size</span>
+            <input id="inkSizeSlider" type="range" min="1" max="200" step="1" value="4" />
+            <strong id="inkSizeVal">4px</strong>
+        </div>
+        <div class="swatch-presets" id="swatchPresets">
+            <button class="preset-dot" data-color="#ffd166" style="background:#ffd166" title="Warm Gold"></button>
+            <button class="preset-dot" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+            <button class="preset-dot" data-color="#ff5c77" style="background:#ff5c77" title="Coral Red"></button>
+            <button class="preset-dot" data-color="#5b8cff" style="background:#5b8cff" title="Studio Blue"></button>
+            <button class="preset-dot" data-color="#34d399" style="background:#34d399" title="Mint"></button>
+            <button class="preset-dot" data-color="#a78bfa" style="background:#a78bfa" title="Violet"></button>
+            <button class="preset-dot" data-color="#141414" style="background:#141414" title="Charcoal"></button>
+        </div>
+    </div>
+
+    <!-- 5. Bottom Context Hint & Telemetry Bar -->
+    <footer id="statusBar" class="statusbar"></footer>
+
+    <div id="slideshowHud" class="slideshow-hud hidden">
+        <button id="slidePrevBtn" class="btn small" title="Previous (Left Arrow)">◀ Prev</button>
+        <button id="slidePlayBtn" class="btn small" title="Auto-Play (Space)">Auto-Play</button>
+        <button id="slideNextBtn" class="btn small" title="Next (Right Arrow)">Next ▶</button>
+        <button id="slideExitBtn" class="btn small danger" title="Exit Slideshow (Esc)">Exit</button>
+    </div>
+
+    <div id="storageModal" class="modal hidden">
+        <div class="modal-card">
+            <h3>Media Tiering &amp; Garbage Collection</h3>
+            <div id="storageBreakdown" class="stats"></div>
+            <div class="modal-actions">
+                <button id="runGcBtn" class="btn primary small">Clean Orphan Blobs</button>
+                <button id="closeStorageBtn" class="btn small">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="syncModal" class="modal hidden">
+        <div class="modal-card">
+            <h3>Encrypted Delta Sync (WebDAV / Nextcloud)</h3>
+            <label class="field">WebDAV Folder URL
+                <input id="davUrlInput" placeholder="https://cloud.example.com/remote.php/dav/files/user/" />
+            </label>
+            <label class="field">Username
+                <input id="davUserInput" placeholder="username" />
+            </label>
+            <label class="field">WebDAV App Password
+                <input id="davPassInput" type="password" />
+            </label>
+            <label class="field">E2EE Vault Passphrase (never leaves device)
+                <input id="vaultPassInput" type="password" />
+            </label>
+            <label class="check-field">
+                <input id="meteredSyncCheck" type="checkbox" />
+                Metered Mode (sync ink/boards now, defer media &gt; 2 MB)
+            </label>
+            <div id="syncStatusText" class="stats">Idle</div>
+            <div class="modal-actions">
+                <button id="runSyncBtn" class="btn primary small">Sync Now</button>
+                <button id="closeSyncBtn" class="btn small">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shortcutsModal" class="modal hidden">
+        <div class="modal-card" style="width:min(680px, 94vw);max-height:85vh;overflow-y:auto">
+            <h3>Keyboard Shortcuts</h3>
+            <div id="shortcutsCheatSheet"></div>
+            <div class="modal-actions">
+                <button id="closeShortcutsBtn" class="btn small">Close (Esc)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script type="module" src="./src/app.js"></script>
+</body>
+
+</html>
