@@ -1,3 +1,4 @@
+[![itch.io](https://img.shields.io/badge/itch.io-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://xtremezero.itch.io/inkref)
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/ebd62de8-5a2f-4116-beda-1e57f87bc5c0" />
 
 ## InkRef
