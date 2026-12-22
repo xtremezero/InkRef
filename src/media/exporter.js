@@ -1,12 +1,14 @@
 import {toWorld,effects} from '../core/geometry.js';
-export async function exportBoardRegionToCanvas({ board, storage, region, scale = 2 }) {
+export async function exportBoardRegionToCanvas({ board, storage, region, scale = 2, background = null }) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(region.width * scale));
     canvas.height = Math.max(1, Math.round(region.height * scale));
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#141414';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (background) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
     ctx.save();
     ctx.scale(scale, scale);

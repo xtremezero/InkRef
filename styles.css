@@ -252,9 +252,13 @@ body {
 
 /* 3. Context Action Strip */
 .contextbar {
-    min-height: 32px;
+    flex: 0 0 40px;
+    min-height: 40px;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
     align-items: center;
     gap: 4px;
     padding: 3px 8px;
@@ -262,7 +266,27 @@ body {
     border-bottom: 1px solid var(--border);
 }
 
+.contextbar::-webkit-scrollbar { height: 6px; }
+.contextbar::-webkit-scrollbar-thumb { background: #51555e; border-radius: 4px; }
+#selectionBar {
+    margin: 0;
+    min-inline-size: 0;
+    border: 0;
+    border-right: 1px solid var(--border);
+    padding: 0 6px 0 0;
+}
+#selectionBar:disabled { opacity: .38; }
+#selectionBar:disabled button { pointer-events: none; }
+#selCountLabel {
+    width: 58px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
 .ctx-group {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 3px;
@@ -901,6 +925,13 @@ body {
     border-radius: 3px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.canvas-item.image-reference {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .canvas-item img,

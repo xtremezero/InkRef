@@ -95,8 +95,8 @@
         </div>
 
         <!-- Contextual Selection Actions -->
-        <div id="selectionBar" class="ctx-group hidden">
-            <span id="selCountLabel" class="ctx-badge">1 sel</span>
+        <fieldset id="selectionBar" class="ctx-group" aria-label="Selection actions" disabled>
+            <span id="selCountLabel" class="ctx-badge">0</span>
             <button id="groupBtn" class="icon-btn" data-icon="group" title="Group Selected (Ctrl+G)"></button>
             <button id="ungroupBtn" class="icon-btn" data-icon="ungroup"
                 title="Ungroup Selected (Ctrl+Shift+G)"></button>
@@ -107,11 +107,13 @@
             <button id="cropResetBtn" class="btn-mini" title="Reset Crop (Alt+Shift+C)">1:1</button>
             <button id="forwardBtn" class="icon-btn" data-icon="forward" title="Bring Forward (Alt+])"></button>
             <button id="deleteBtn" class="icon-btn danger" data-icon="trash" title="Delete Selected (Del)"></button>
-        </div>
+        </fieldset>
 
         <div class="ctx-spacer"></div>
 
         <div class="ctx-group">
+            <button id="cutBtn" class="icon-btn" data-icon="cut" title="Cut Selection (Ctrl+X)" aria-label="Cut selection"></button>
+            <button id="duplicateBtn" class="icon-btn" data-icon="duplicate" title="Duplicate (Ctrl+D or Shift+D)" aria-label="Duplicate selection"></button>
             <button id="pasteBtn" class="icon-btn" data-icon="paste" title="Paste from Clipboard (Ctrl+V)"></button>
             <button id="copyBtn" class="icon-btn" data-icon="copy" title="Copy Selection (Ctrl+C)"></button>
             <button id="exportPngBtn" class="icon-btn" data-icon="exportPng" title="Export PNG (Ctrl+E)"></button>

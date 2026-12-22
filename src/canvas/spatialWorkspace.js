@@ -286,6 +286,7 @@ export class SpatialWorkspace {
         el.className = 'canvas-item';
         el.dataset.id = item.id;
         el.dataset.entity = 'item';
+        if (item.kind === 'image') el.classList.add('image-reference');
 
         if (item.kind === 'text') {
             el.classList.add('text-label');
@@ -549,7 +550,17 @@ export class SpatialWorkspace {
         return { x: bestX, y: bestY };
     }
 
+    _finishOutsideTextEdit(target) {
+        const editor = document.activeElement;
+        if (editor?.classList.contains('text-label-editor') &&
+            this.stageEl.contains(editor) && !editor.contains(target)) {
+            editor.blur();
+        }
+    }
+
     _bindEvents() {
+        // Canvas pointer handlers cancel native focus changes to support dragging.
+        document.addEventListener('pointerdown', e => this._finishOutsideTextEdit(e.target), true);
         window.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
             if (e.code === 'Space') this.spaceDown = true;

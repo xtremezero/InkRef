@@ -1,6 +1,6 @@
 import {referenceTools} from './reference.js';
 import {tools,node,button,panel} from './tools.js';
-import {align,attach,detach,transform} from '../core/geometry.js';
+import {align,attach,detach} from '../core/geometry.js';
 import {strokeRect} from '../core/groups.js';
 import {selection,reselect} from '../core/history.js';
 
@@ -39,27 +39,6 @@ export function installStudio(ctx){
             }
         }
         refresh();
-    }
-    function duplicate(){
-        const list=items(),ink=strokes();
-        if(!list.length&&!ink.length)return;
-        const ids=new Map(),groups=new Map();
-        for(const g of [...w.board.groups])if(w.selectedGroupIds.has(g.id)){
-            const id=crypto.randomUUID();groups.set(g.id,id);
-            w.board.groups.push({...g,id,title:g.title+' copy'});
-        }
-        w.clearSelection();
-        for(const [arr,out,set] of [[list,w.board.items,w.selectedIds],[ink,w.board.strokes,w.ink.selectedStrokeIds]]){
-            for(const obj of arr){
-                const clone=structuredClone(obj);clone.id=crypto.randomUUID();ids.set(obj.id,clone.id);
-                if(groups.has(obj.groupId))clone.groupId=groups.get(obj.groupId);
-                if(ids.has(clone.anchor?.assetId))clone.anchor.assetId=ids.get(clone.anchor.assetId);
-                out.push(clone);set.add(clone.id);
-            }
-        }
-        w.selectedGroupIds=new Set(groups.values());
-        if(w.isolated)for(const id of ids.values())w.isolated.add(id);
-        transform(items(),strokes(),w.board,{x:0,y:0},{dx:24,dy:24});commit('Duplicate');
     }
     function isolate(){
         if(w.isolated){
@@ -111,8 +90,8 @@ export function installStudio(ctx){
     });
     add('Project','Restore recovery checkpoint','',recover);
     add('Project','Export image options','',t.output);
+    add('Edit','Paste InkRef selection','',()=>ctx.clipboard.pasteLocal());
     add('Edit','Edit history','',showHistory);
-    add('Edit','Duplicate selection','Shift+D',duplicate);
     add('Edit','Toggle Blender keymap (G / R / S)','',()=>{
         blender=!blender;localStorage.setItem('ink-blender',blender?'yes':'no');notify(blender?'Blender keymap · G move, R rotate, S scale':'Original InkRef keymap');
     });
@@ -169,7 +148,7 @@ export function installStudio(ctx){
             e.preventDefault();e.stopPropagation();
             if(['Control','Shift','Meta','Alt'].includes(e.key))return;
             const key=shortcuts._comboFromEvent(e);
-            if(['q','g','r','s','f3','?','space','enter','alt+arrowleft','alt+arrowright'].includes(key)||
+            if(['ctrl+x','ctrl+c','ctrl+shift+c','ctrl+v','ctrl+d','shift+d','q','g','r','s','f3','?','space','enter','alt+arrowleft','alt+arrowright'].includes(key)||
                 shortcuts.bindings[key]||e.code==='NumpadDecimal'||commands.some(c=>c.key?.toLowerCase()===key || (c.name!==select.value && custom[c.name]===key))){
                 status.textContent='Already assigned or reserved';input.value='';return;
             }
@@ -183,6 +162,7 @@ export function installStudio(ctx){
     const favorites=new Set(JSON.parse(localStorage.getItem('ink-favorites')||'[]'));
     let recent=JSON.parse(localStorage.getItem('ink-recent')||'[]');
     async function run(c){
+        history.capture(w);
         recent=[c.name,...recent.filter(n=>n!==c.name)].slice(0,8);localStorage.setItem('ink-recent',JSON.stringify(recent));
         try{await c.fn()}catch(e){notify(e.message)}
     }
@@ -205,7 +185,7 @@ export function installStudio(ctx){
                 return (q&&s.startsWith(q)?100:q&&s.includes(q)?60:0)+(favorites.has(c.name)?25:0)+(recent.includes(c.name)?10-recent.indexOf(c.name):0);
             };
             rows=commands.filter(c=>score(c)>=0 && (q||mode==='all'||(mode==='favorites'?favorites.has(c.name):
-                (hasSelection?['Image','Transform','Ink','Layout','Edit','Elements','View']:['File','View','Select']).includes(c.group)))).sort((a,b)=>score(b)-score(a));
+                (hasSelection?['Image','Transform','Ink','Layout','Edit','Elements','View']:['File','View','Select','Edit']).includes(c.group)))).sort((a,b)=>score(b)-score(a));
             for(const c of rows){
                 const row=node('div',undefined,'studio-row');
                 const action=button(c.name,()=>{d.close();run(c)});action.prepend(node('small',c.group));action.append(node('kbd',custom[c.name]||c.key||''));
@@ -276,6 +256,17 @@ export function installStudio(ctx){
         if(history.busy||w.dragState||w.ink.activeStroke){e.stopImmediatePropagation();return}
         history.capture(w);
         const key=shortcuts._comboFromEvent(e);
+        const clip=ctx.clipboard;
+        if(['ctrl+x','ctrl+c','ctrl+shift+c','ctrl+d','shift+d'].includes(key)||
+            (key==='ctrl+v'&&clip.local&&!clip.local.externalPossible)){
+            e.preventDefault();e.stopImmediatePropagation();
+            if(e.repeat)return;
+            if(key==='ctrl+v')clip.pasteLocal();
+            else if(key==='ctrl+shift+c')clip.copyAsImage();
+            else if(key.endsWith('+d'))clip.duplicate();
+            else clip.copy(key==='ctrl+x');
+            return;
+        }
         let fn=key==='f3'?()=>palette():key==='q'?()=>palette('favorites'):null;
         if(e.code==='NumpadDecimal')fn=()=>frame(true);
         if(blender&&['g','r','s'].includes(key))fn=()=>t.modal({g:'move',r:'rotate',s:'scale'}[key],mouse);

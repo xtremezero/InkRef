@@ -184,7 +184,7 @@ export function tools({w,notify,storage,items,strokes,redraw,commit,bounds,flush
     }
     function output(){
         const d=panel('Export image');
-        const v=fields(d,[['scope','Region','selection',['selection','viewport','board']],['format','Format','png',['png','jpeg','webp']],['scale','Scale',1,null,.1,4,.1],['layers','Content','all',['all','references','ink']]],()=>{});
+        const v=fields(d,[['scope','Region','selection',['selection','viewport','board']],['format','Format','png',['png','jpeg','webp']],['background','Background','transparent',['transparent','dark','white']],['scale','Scale',1,null,.1,4,.1],['layers','Content','all',['all','references','ink']]],()=>{});
         finish(d,async()=>{
             try{
                 const vp=w.board.viewport,stage=w.stageEl;
@@ -194,7 +194,9 @@ export function tools({w,notify,storage,items,strokes,redraw,commit,bounds,flush
                 for(const i of board.items)if(v.layers==='ink'||(v.scope==='selection'&&!w.selectedIds.has(i.id)))i.omitPaint=true;
                 if(v.layers==='references')board.strokes=[];
                 else if(v.scope==='selection')board.strokes=board.strokes.filter(s=>w.ink.selectedStrokeIds.has(s.id)||w.selectedIds.has(s.anchor?.assetId));
-                const canvas=await exportBoardRegionToCanvas({board,storage,region,scale:v.scale});
+                const background=v.background==='white'?'#ffffff':
+                    v.format==='jpeg'||v.background==='dark'?'#141414':null;
+                const canvas=await exportBoardRegionToCanvas({board,storage,region,scale:v.scale,background});
                 const blob=await new Promise(r=>canvas.toBlob(r,'image/'+v.format,.94));
                 const a=node('a');a.href=URL.createObjectURL(blob);a.download=board.title+'.'+v.format;a.click();
                 setTimeout(()=>URL.revokeObjectURL(a.href),3000);

@@ -55,3 +55,24 @@ command('Duplicate selection');await tick();assert.equal(b.items.length,2);
 command('Select all');await tick();command('Align Top');await tick();assert.equal(b.items[0].y,b.items[1].y);
 get('undoBtn').click();await tick();assert.notEqual(b.items[0].y,b.items[1].y);
 console.log('Text creation, undo, redo, duplication and alignment passed.');
+function shortcut(key){
+    const e=Object.assign(new Event('keydown',{cancelable:true}),{key,ctrlKey:true});
+    window.dispatchEvent(e);
+    assert.equal(e.defaultPrevented,true,key);
+}
+shortcut('c');shortcut('v');await tick();assert.equal(b.items.length,4);
+shortcut('x');await tick();assert.equal(b.items.length,2);
+get('pasteBtn').click();await tick();assert.equal(b.items.length,4);
+shortcut('d');await tick();assert.equal(b.items.length,6);
+get('cutBtn').click();await tick();assert.equal(b.items.length,4);
+console.log('Keyboard and toolbar copy, paste, cut and duplicate passed with no OS clipboard.');
+const {ClipboardBridge}=await import('../src/io/clipboardBridge.js');
+let snapshotCalls=0;
+ClipboardBridge.prototype.copyAsImage=()=>snapshotCalls++;
+const capture=new Event('keydown',{cancelable:true});
+Object.assign(capture,{key:'C',ctrlKey:true,shiftKey:true});
+window.dispatchEvent(capture);
+assert.ok(capture.defaultPrevented);
+assert.equal(snapshotCalls,1);
+command('Copy as Image');await tick();
+assert.equal(snapshotCalls,2);

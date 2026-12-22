@@ -22,10 +22,24 @@ with sync_playwright() as api:
         return page.locator('[data-entity=item]').first.evaluate('e=>e.style.transform')
     def saved():
         page.wait_for_function("()=>document.querySelector('#saveState').textContent==='Saved locally'")
+    def stage_bounds():
+        return page.locator('#stage').bounding_box()
+    before=stage_bounds()
+    key('n')
+    editor=page.locator('.text-label-editor')
+    editor.fill('Outside click test')
+    page.mouse.click(before['x']+85,before['y']+85)
+    assert not editor.is_visible()
+    assert page.locator('.text-label-view').inner_text()=='Outside click test'
+    key('Control+a')
+    assert stage_bounds()==before
+    key('Escape')
+    assert stage_bounds()==before
+    key('Control+a');key('Delete');count(0)
     page.evaluate("""async()=>{
         const canvas=document.createElement('canvas');
         canvas.width=300;canvas.height=150;
-        const g=canvas.getContext('2d');g.fillStyle='#65baba';g.fillRect(0,0,300,150);
+        const g=canvas.getContext('2d');g.fillStyle='#65baba';g.fillRect(40,0,260,150);
         const data=new DataTransfer();
         for(const name of ['Blue','Ocean']){
           data.items.add(new File([await new Promise(r=>canvas.toBlob(r))],name+'.png',{type:'image/png'}));
@@ -33,6 +47,8 @@ with sync_playwright() as api:
         const input=document.querySelector('#embedInput');input.files=data.files;input.dispatchEvent(new Event('change'));
     }""")
     count(2);saved()
+    assert page.locator('.image-reference').first.evaluate('el=>getComputedStyle(el).backgroundColor')=='rgba(0, 0, 0, 0)'
+    assert stage_bounds()==before
     key('Control+a');start=pos()
     run('Move selection');key('x');key('2');key('0');key('Enter')
     assert pos()!=start,(pos(),start)
@@ -40,7 +56,13 @@ with sync_playwright() as api:
     key('Control+Shift+z');page.wait_for_timeout(180);assert pos()!=start
     print('Move and history passed')
     key('F9');page.click('.studio-dialog .accept')
-    key('Shift+d');count(4)
+    key('Control+a');key('Control+c');key('Control+v');count(4)
+    key('Control+x');count(2)
+    page.click('#pasteBtn');count(4)
+    key('Control+d');count(6)
+    key('Control+z');count(4)
+    key('Control+z');count(2)
+    key('Control+a');key('Shift+d');count(4)
     key('Control+z');count(2)
     key('Control+a');key('Alt+c');page.click('.studio-dialog .accept')
     run('Image adjustments');page.click('.studio-dialog .accept')

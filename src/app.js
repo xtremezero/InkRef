@@ -454,7 +454,7 @@ async function openFloatingPiP() {
       body { margin: 0; background: #141414; color: #e4e4e4; font-family: system-ui; display: flex; flex-direction: column; height: 100vh; }
       header { display:flex; gap:6px; align-items:center; padding:6px 10px; background:#1e1e1e; font-size:12px; border-bottom:1px solid #2e2e2e; }
       .grid { flex:1; overflow:auto; padding:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
-      img, video { width:100%; height:130px; object-fit:contain; background:#0c0c0c; border-radius:4px; }
+      img, video { width:100%; height:130px; object-fit:contain; } video { background:#0c0c0c; }
     `;
         pipWin.document.head.appendChild(style);
 
@@ -483,6 +483,12 @@ async function openFloatingPiP() {
 
 async function boot() {
     applyButtonIcons();
+    const strip = els.selectionBar.parentElement;
+    strip?.addEventListener('wheel', event => {
+        if (event.ctrlKey || event.metaKey || event.deltaX || strip.scrollWidth <= strip.clientWidth) return;
+        strip.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+        event.preventDefault();
+    }, { passive: false });
     await registerPWA();
     await storage.init();
 
@@ -508,12 +514,13 @@ async function boot() {
         onSelectionChange: (selectedItems, strokeCount = 0) => {
             const groupCount = workspace.selectedGroupIds?.size || 0;
             const total = selectedItems.length + strokeCount + groupCount;
-            els.selectionBar.classList.toggle('hidden', total === 0);
+            els.selectionBar.disabled = total === 0;
             const parts = [];
             if (groupCount) parts.push(`${groupCount}g`);
             if (selectedItems.length) parts.push(`${selectedItems.length}i`);
             if (strokeCount) parts.push(`${strokeCount}s`);
             els.selCountLabel.textContent = parts.join('+') || '0';
+            els.selCountLabel.title = els.selCountLabel.textContent;
 
             statusBar.setSelection(selectedItems.length, strokeCount);
             propertiesPanel?.render(true);
@@ -795,7 +802,7 @@ async function boot() {
         const targets = regions.length ? regions : [workspace.getExportRegion()];
         const canvases = [];
         for (const r of targets) {
-            canvases.push(await exportBoardRegionToCanvas({ board: workspace.board, storage, region: r, scale: 1.5 }));
+            canvases.push(await exportBoardRegionToCanvas({ board: workspace.board, storage, region: r, scale: 1.5, background: "#141414" }));
         }
         const pdfBlob = await exportCanvasesToPdfBlob(canvases);
         const a = document.createElement('a');
@@ -814,7 +821,11 @@ async function boot() {
     const pasteBtn = document.getElementById('pasteBtn');
     const copyBtn = document.getElementById('copyBtn');
     pasteBtn.addEventListener('click', () => clipboard.pasteFromAsyncClipboard());
-    copyBtn.addEventListener('click', () => clipboard.copySelectionToClipboard(true));
+    const cutBtn=document.getElementById('cutBtn');
+    const duplicateBtn=document.getElementById('duplicateBtn');
+    cutBtn.addEventListener('click',()=>clipboard.copy(true));
+    duplicateBtn.addEventListener('click',()=>clipboard.duplicate());
+    copyBtn.addEventListener('click',()=>clipboard.copy());
 
     const storageBtn = document.getElementById('storageModalBtn');
     const renderStorageModal = async () => {
@@ -833,7 +844,7 @@ async function boot() {
     });
     document.getElementById('closeStorageBtn').addEventListener('click', () => els.storageModal.classList.add('hidden'));
     document.getElementById('runGcBtn').addEventListener('click', async () => {
-        await flush();const res = await storage.collectGarbage(history.roots());
+        await flush();const res = await storage.collectGarbage([...history.roots(),...clipboard.roots()]);
         await renderStorageModal();
         await refreshSidebarStats();
         notify(`Reclaimed ${formatBytes(res.reclaimedBytes)} across ${res.removedCount} orphan blob(s)`);
@@ -933,7 +944,10 @@ async function boot() {
                 { label: 'Undo', shortcut: 'Ctrl+Z', action: () => undoBtn.click() },
                 { label: 'Redo', shortcut: 'Ctrl+Shift+Z', action: () => redoBtn.click() },
                 '---',
+                { label: 'Cut Selection', shortcut: 'Ctrl+X', action: () => cutBtn.click() },
+                { label: 'Duplicate selection', shortcut: 'Ctrl+D', action: () => duplicateBtn.click() },
                 { label: 'Copy Selection', shortcut: 'Ctrl+C', action: () => copyBtn.click() },
+                { label: 'Copy as Image', shortcut: 'Ctrl+Shift+C', action: () => clipboard.copyAsImage() },
                 { label: 'Paste', shortcut: 'Ctrl+V', action: () => pasteBtn.click() },
                 { label: 'Delete Selected', shortcut: 'Del', action: () => els.deleteBtn.click() }
             ]
@@ -1097,7 +1111,7 @@ async function boot() {
         els.dropZone.classList.add('drag-over');
     });
     workspace.ink.unifiedHistory=true;
-    studio=installStudio({w:workspace,history,menu,shortcuts,notify,storage,flush,recover,boardList,elementsPanel,embedFiles});
+    studio=installStudio({w:workspace,clipboard,history,menu,shortcuts,notify,storage,flush,recover,boardList,elementsPanel,embedFiles});
     document.getElementById('boardsBtn').onclick=boardList;
     setInterval(async()=>{
         if(!needsCheckpoint || workspace.dragState || workspace.ink.activeStroke || history.busy || document.querySelector('dialog[open],.modal:not(.hidden),.studio-hud'))return;

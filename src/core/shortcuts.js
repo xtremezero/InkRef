@@ -5,7 +5,7 @@ export const SHORTCUT_GROUPS = [
         ['Shift+B / Shift+J','Camera bookmarks / Navigator'],
         ['/ / Shift+Tab','Isolation / Distraction-free canvas'],
         ['Ctrl+A / Ctrl+Shift+A / Ctrl+I','Select all / Clear / Invert'],
-        ['Shift+D','Duplicate selection'],
+        ['Ctrl+D / Shift+D','Duplicate selection'],
         ['F9','Arrange selection'],
         ['Ctrl+Alt+G / R / S','Move / Rotate / Scale'],
         ['X or Y / Enter / Esc','Move axis / Confirm / Cancel'],
@@ -64,7 +64,8 @@ export const SHORTCUT_GROUPS = [
             ['Alt+C / Alt+Shift+C', 'Crop… / Reset Crop'],
             ['Alt+]', 'Bring Forward'],
             ['Delete / Backspace', 'Delete Selected Items & Ink'],
-            ['Ctrl+C / Ctrl+V', 'Copy / Paste Selection'],
+            ['Ctrl+Shift+C', 'Copy as Image (PNG snapshot)'],
+            ['Ctrl+X / Ctrl+C / Ctrl+V', 'Cut / Copy / Paste Selection'],
             ['Shift+Space', 'Play / Pause Selected Video'],
             [', / .', 'Video Step -1f / +1f'],
             ['Left / Right / Space', 'Slideshow Prev / Next / Auto-Play']
